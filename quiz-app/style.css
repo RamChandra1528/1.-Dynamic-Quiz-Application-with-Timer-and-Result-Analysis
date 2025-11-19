@@ -7,28 +7,137 @@
 
 body {
     min-height: 100vh;
-    background: radial-gradient(circle at top left, #1d4ed8 0, #0f172a 45%, #020617 100%);
+    /* Light, soft background so black moving text is clearly visible */
+    background: radial-gradient(circle at top left, #f9fafb 0, #e5f3ff 45%, #e0f2fe 100%);
     color: #0f172a;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.bg-logo-layer {
+    position: fixed;
+    inset: -80px;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    background-image: url('frugal-logo.png');
+    background-size: 110px 110px;
+    background-repeat: repeat;
+    background-position: center;
+    mix-blend-mode: screen;
+}
+
+.bg-frugal {
+    position: fixed;
+    inset: -120px;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.12; /* a bit stronger but still background */
+    filter: blur(0.5px);
+}
+
+.bg-frugal-row {
+    position: absolute;
+    white-space: nowrap;
+    font-size: clamp(2.4rem, 4vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: rgba(37, 99, 235, 1); /* blue, semi-transparent for background */
+    text-transform: uppercase;
+    transform: rotate(-30deg);
+    animation: frugal-scroll 32s linear infinite;
+}
+
+.bg-frugal-row span {
+    margin-right: 2rem;
+}
+
+.bg-frugal-row.row1 {
+    top: 10%;
+    left: -40%;
+}
+
+.bg-frugal-row.row2 {
+    top: 45%;
+    left: -60%;
+    animation-duration: 38s;
+}
+
+.bg-frugal-row.row3 {
+    top: 80%;
+    left: -50%;
+    animation-duration: 26s;
+}
+
+@keyframes frugal-scroll {
+    0% {
+        transform: translateX(0) rotate(-30deg);
+    }
+    100% {
+        transform: translateX(60%) rotate(-30deg);
+    }
 }
 
 .app-container {
     max-width: 960px;
     width: 100%;
     margin: 20px;
+    position: relative;
+    z-index: 1;
 }
 
 .app-header {
-    text-align: center;
     margin-bottom: 20px;
     color: #e5e7eb;
+    display: flex;
+    justify-content: center;
 }
 
-.app-header h1 {
-    font-size: 2rem;
-    letter-spacing: 0.05em;
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.6);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.65);
+}
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 30% 20%, #22c55e, #14532d);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.brand-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+.brand-subtitle {
+    font-size: 0.8rem;
+    color: #9ca3af;
 }
 
 .card {
