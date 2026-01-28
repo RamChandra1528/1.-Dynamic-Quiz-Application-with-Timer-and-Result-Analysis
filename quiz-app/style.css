@@ -7,14 +7,17 @@
 
 body {
     min-height: 100vh;
+    height: 100vh;
     /* Light, soft background so black moving text is clearly visible */
     background: radial-gradient(circle at top left, #f9fafb 0, #e5f3ff 45%, #e0f2fe 100%);
     color: #0f172a;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     position: relative;
+    padding: 10px;
 }
 
 .bg-logo-layer {
@@ -67,9 +70,39 @@ body {
 }
 
 .bg-frugal-row.row3 {
-    top: 80%;
+    top: 30%;
     left: -50%;
     animation-duration: 26s;
+}
+
+.bg-frugal-row.row4 {
+    top: 50%;
+    left: -55%;
+    animation-duration: 34s;
+}
+
+.bg-frugal-row.row5 {
+    top: 65%;
+    left: -45%;
+    animation-duration: 30s;
+}
+
+.bg-frugal-row.row6 {
+    top: 80%;
+    left: -60%;
+    animation-duration: 36s;
+}
+
+.bg-frugal-row.row7 {
+    top: 95%;
+    left: -48%;
+    animation-duration: 28s;
+}
+
+.bg-frugal-row.row8 {
+    top: 110%;
+    left: -52%;
+    animation-duration: 33s;
 }
 
 @keyframes frugal-scroll {
@@ -82,11 +115,12 @@ body {
 }
 
 .app-container {
-    max-width: 960px;
+    max-width: 1200px;
     width: 100%;
-    margin: 20px;
+    margin: 0 auto;
     position: relative;
     z-index: 1;
+    padding: 10px;
 }
 
 .app-header {
@@ -143,10 +177,12 @@ body {
 .card {
     background: rgba(255, 255, 255, 0.96);
     border-radius: 18px;
-    padding: 24px 24px 28px;
+    padding: clamp(16px, 3vw, 24px);
     box-shadow: 0 22px 45px rgba(15, 23, 42, 0.55);
     backdrop-filter: blur(12px);
     transition: transform 0.18s ease, box-shadow 0.18s ease;
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
 .card:not(.hidden):hover {
@@ -308,7 +344,7 @@ body {
     margin-top: 4px;
     margin-bottom: 22px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 10px 14px;
 }
 
@@ -389,7 +425,7 @@ body {
 
 .charts-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 20px;
 }
 
@@ -418,23 +454,50 @@ body {
 }
 
 @media (max-width: 768px) {
-    .charts-grid {
-        grid-template-columns: 1fr;
+    .app-container {
+        padding: 5px;
     }
-
-    .options {
-        grid-template-columns: 1fr;
+    
+    .card {
+        border-radius: 12px;
+        padding: clamp(12px, 2vw, 16px);
+    }
+    
+    .brand {
+        padding: 8px 12px;
+    }
+    
+    .brand-logo {
+        width: 36px;
+        height: 36px;
+    }
+    
+    .brand-title {
+        font-size: 0.85rem;
+    }
+    
+    .brand-subtitle {
+        font-size: 0.75rem;
     }
 }
 
 @media (max-width: 480px) {
+    body {
+        padding: 5px;
+    }
+    
     .app-container {
-        margin: 10px;
+        padding: 0;
+    }
+    
+    .card {
+        padding: 12px;
+        max-height: 95vh;
     }
 
     .btn {
-        width: 100%;
-        margin-right: 0;
+        padding: 8px 14px;
+        font-size: 0.85rem;
     }
 
     .quiz-header {
@@ -445,5 +508,23 @@ body {
 
     .quiz-controls {
         justify-content: stretch;
+        width: 100%;
+    }
+    
+    .quiz-controls .btn {
+        flex: 1;
+        margin-right: 0;
+    }
+    
+    .question-text {
+        font-size: 1rem;
+    }
+    
+    .result-actions {
+        justify-content: stretch;
+    }
+    
+    .result-actions .btn {
+        width: 100%;
     }
 }
