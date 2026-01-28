@@ -1,78 +1,8 @@
-// Question bank: category, difficulty, question, options, correct answer index
-const QUESTION_BANK = [
-    {
-        id: 1,
-        category: 'math',
-        difficulty: 'easy',
-        text: 'What is 1 + 2?',
-        options: ['1', '2', '3', '4'],
-        correctIndex: 2,
-    },
-    {
-        id: 2,
-        category: 'math',
-        difficulty: 'medium',
-        text: 'What is 12 / 3?',
-        options: ['2', '3', '4', '5'],
-        correctIndex: 2,
-    },
-    {
-        id: 3,
-        category: 'math',
-        difficulty: 'hard',
-        text: 'What is 15 * 3?',
-        options: ['30', '35', '40', '45'],
-        correctIndex: 3,
-    },
-    {
-        id: 4,
-        category: 'science',
-        difficulty: 'easy',
-        text: 'Water freezes at what temperature (°C)?',
-        options: ['0', '25', '50', '100'],
-        correctIndex: 0,
-    },
-    {
-        id: 5,
-        category: 'science',
-        difficulty: 'medium',
-        text: 'Which gas do plants absorb from the atmosphere?',
-        options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Helium'],
-        correctIndex: 2,
-    },
-    {
-        id: 6,
-        category: 'science',
-        difficulty: 'hard',
-        text: 'What is the chemical symbol for Gold?',
-        options: ['Ag', 'Au', 'Gd', 'Go'],
-        correctIndex: 1,
-    },
-    {
-        id: 7,
-        category: 'general',
-        difficulty: 'easy',
-        text: 'How many days are there in a leap year?',
-        options: ['365', '366', '364', '360'],
-        correctIndex: 1,
-    },
-    {
-        id: 8,
-        category: 'general',
-        difficulty: 'medium',
-        text: 'Which is the largest continent?',
-        options: ['Africa', 'Asia', 'Europe', 'North America'],
-        correctIndex: 1,
-    },
-    {
-        id: 9,
-        category: 'general',
-        difficulty: 'hard',
-        text: 'Which year did World War II end?',
-        options: ['1940', '1942', '1945', '1950'],
-        correctIndex: 2,
-    },
-];
+// API Configuration
+const API_BASE_URL = 'api';
+
+// Question bank will be loaded from PHP backend
+let QUESTION_BANK = [];
 
 // DOM elements
 const setupScreen = document.getElementById('setup-screen');
@@ -103,6 +33,8 @@ let timePerQuestion = []; // seconds spent per question
 let timerInterval = null;
 let timeLeft = 0;
 const TIME_LIMIT = 15; // seconds per question
+let selectedCategory = '';
+let selectedDifficulty = '';
 
 // Chart instances
 let accuracyChartInstance = null;
@@ -118,24 +50,29 @@ function resetState() {
     timeLeft = TIME_LIMIT;
 }
 
-function startQuiz() {
+async function startQuiz() {
     const category = categorySelect.value;
     const difficulty = difficultySelect.value;
 
     resetState();
+    selectedCategory = category;
+    selectedDifficulty = difficulty;
 
-    filteredQuestions = QUESTION_BANK.filter(
-        (q) => q.category === category && q.difficulty === difficulty
-    );
-
-    // Fallback: if no questions for that exact combination, use all that match category
-    if (filteredQuestions.length === 0) {
-        filteredQuestions = QUESTION_BANK.filter((q) => q.category === category);
-    }
-
-    // If still empty, use full bank
-    if (filteredQuestions.length === 0) {
-        filteredQuestions = [...QUESTION_BANK];
+    // Fetch questions from PHP backend
+    try {
+        const response = await fetch(`${API_BASE_URL}/questions.php?category=${category}&difficulty=${difficulty}`);
+        const data = await response.json();
+        
+        if (data.success && data.questions.length > 0) {
+            filteredQuestions = data.questions;
+        } else {
+            alert('No questions available for this category/difficulty');
+            return;
+        }
+    } catch (error) {
+        console.error('Error fetching questions:', error);
+        alert('Failed to load questions. Please try again.');
+        return;
     }
 
     userAnswers = new Array(filteredQuestions.length).fill(null);
@@ -246,7 +183,7 @@ function goToPreviousQuestion() {
     }
 }
 
-function finishQuiz() {
+async function finishQuiz() {
     saveCurrentAnswer();
     clearInterval(timerInterval);
 
@@ -267,14 +204,52 @@ function finishQuiz() {
     const totalTime = timePerQuestion.reduce((sum, t) => sum + t, 0);
     const avgTime = totalQuestions > 0 ? (totalTime / totalQuestions).toFixed(1) : 0;
 
-    resultSummaryEl.innerHTML = `
-        <p><strong>Total Questions:</strong> ${totalQuestions}</p>
-        <p><strong>Correct Answers:</strong> ${correctCount}</p>
-        <p><strong>Incorrect Answers:</strong> ${incorrectCount}</p>
-        <p><strong>Score:</strong> ${percentage}%</p>
-        <p><strong>Total Time Spent:</strong> ${totalTime} seconds</p>
-        <p><strong>Average Time per Question:</strong> ${avgTime} seconds</p>
-    `;
+    // Submit results to PHP backend
+    try {
+        const response = await fetch(`${API_BASE_URL}/submit.php`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                category: selectedCategory,
+                difficulty: selectedDifficulty,
+                totalQuestions: totalQuestions,
+                correctAnswers: correctCount,
+                incorrectAnswers: incorrectCount,
+                totalTime: totalTime,
+                timePerQuestion: timePerQuestion
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success && result.performance) {
+            resultSummaryEl.innerHTML = `
+                <p><strong>Total Questions:</strong> ${totalQuestions}</p>
+                <p><strong>Correct Answers:</strong> ${correctCount}</p>
+                <p><strong>Incorrect Answers:</strong> ${incorrectCount}</p>
+                <p><strong>Score:</strong> ${percentage}%</p>
+                <p><strong>Performance:</strong> ${result.performance.grade}</p>
+                <p><strong>Status:</strong> ${result.performance.passed ? 'Passed ✓' : 'Failed ✗'}</p>
+                <p><strong>Total Time Spent:</strong> ${totalTime} seconds</p>
+                <p><strong>Average Time per Question:</strong> ${avgTime} seconds</p>
+            `;
+        } else {
+            throw new Error('Invalid response from server');
+        }
+    } catch (error) {
+        console.error('Error submitting results:', error);
+        // Fallback to displaying results without server response
+        resultSummaryEl.innerHTML = `
+            <p><strong>Total Questions:</strong> ${totalQuestions}</p>
+            <p><strong>Correct Answers:</strong> ${correctCount}</p>
+            <p><strong>Incorrect Answers:</strong> ${incorrectCount}</p>
+            <p><strong>Score:</strong> ${percentage}%</p>
+            <p><strong>Total Time Spent:</strong> ${totalTime} seconds</p>
+            <p><strong>Average Time per Question:</strong> ${avgTime} seconds</p>
+        `;
+    }
 
     // Switch screens
     quizScreen.classList.add('hidden');
